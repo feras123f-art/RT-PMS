@@ -20,7 +20,7 @@ from database.storage import (
     save_snapshot,
 )
 from simulation.engine import SimulationEngine
-from ui.presentation import apply_rtl, translate_alerts
+from ui.presentation import apply_rtl, translate_alerts, style_figure
 
 
 st.set_page_config(
@@ -31,14 +31,37 @@ st.set_page_config(
 
 apply_rtl()
 
-st.sidebar.title("🩺 RT-PMS")
-st.sidebar.caption("نظام مراقبة المرضى في الزمن الحقيقي")
-st.sidebar.info("محاكاة أكاديمية ببيانات اصطناعية فقط.")
-st.title("🩺 نظام مراقبة المرضى في الزمن الحقيقي")
-st.caption("RT-PMS | محاكاة تعليمية محلية باستخدام بيانات اصطناعية")
+st.sidebar.markdown(
+    """
+    <div style="padding:18px 8px 20px;text-align:center">
+      <div style="font-size:2rem">✚</div>
+      <div style="font-size:1.45rem;font-weight:800;letter-spacing:1px;color:#eaf6ff">RT-PMS</div>
+      <div style="font-size:.78rem;color:#91a9bf;margin-top:4px">REAL-TIME PATIENT MONITORING</div>
+      <div style="height:1px;background:rgba(148,163,184,.16);margin:18px 8px 10px"></div>
+      <div style="font-size:.82rem;color:#b8c9d9">نظام مراقبة المرضى</div>
+      <div style="font-size:.72rem;color:#28c997;margin-top:8px">● وضع المحاكاة المحلية</div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+st.sidebar.caption("منصة أكاديمية لعرض البيانات الاصطناعية وتحليلها.")
+
+st.markdown(
+    """
+    <section class="rt-hero">
+      <div class="rt-kicker">REAL-TIME MONITORING PLATFORM</div>
+      <div class="rt-hero-title">لوحة المراقبة الذكية</div>
+      <div class="rt-hero-sub">متابعة لحظية للقراءات الافتراضية، التنبيهات، وتحليل أداء النظام من واجهة موحدة.</div>
+      <span class="rt-chip">● النظام يعمل محلياً</span>
+      <span class="rt-chip">تحديث كل ثانيتين</span>
+      <span class="rt-chip">10 مرضى افتراضيين</span>
+    </section>
+    """,
+    unsafe_allow_html=True,
+)
 st.warning(
-    "تنبيه: هذا المشروع محاكاة أكاديمية تعليمية، وليس جهازاً طبياً أو أداة تشخيص. "
-    "لا يجوز استخدامه لاتخاذ قرارات تتعلق بعلاج مرضى حقيقيين."
+    "تنبيه أكاديمي: هذه محاكاة تعليمية ببيانات اصطناعية فقط، وليست جهازاً طبياً أو أداة تشخيص، "
+    "ولا يجوز استخدامها لاتخاذ قرارات تخص مرضى حقيقيين."
 )
 
 init_database()
@@ -79,35 +102,59 @@ def monitoring_panel() -> None:
     critical_count = sum(alert.severity == "CRITICAL" for alert in current_alerts)
     warning_count = sum(alert.severity == "WARNING" for alert in current_alerts)
 
-    col1, col2, col3, col4 = st.columns(4)
-    col1.metric("عدد المرضى الافتراضيين", len(frame))
-    col2.metric("فترة التحديث", f"{SETTINGS.update_interval_seconds} ثانية")
-    col3.metric("التحذيرات الحالية", warning_count)
-    col4.metric("التنبيهات الحرجة الحالية", critical_count)
+    patient_status = {}
+    for alert in current_alerts:
+        previous = patient_status.get(alert.patient_id, "OK")
+        if alert.severity == "CRITICAL" or previous == "CRITICAL":
+            patient_status[alert.patient_id] = "CRITICAL"
+        elif alert.severity == "WARNING" or previous == "WARNING":
+            patient_status[alert.patient_id] = "WARNING"
+        else:
+            patient_status[alert.patient_id] = "OK"
 
-    st.subheader("المراقبة المباشرة للمرضى")
-    overview = frame[
-        [
-            "patient_id",
-            "display_name",
-            "heart_rate",
-            "spo2",
-            "temperature",
-            "respiratory_rate",
-        ]
-    ].rename(
-        columns={
-            "patient_id": "رقم المريض",
-            "display_name": "اسم المريض",
-            "heart_rate": "نبض القلب (نبضة/دقيقة)",
-            "spo2": "تشبع الأكسجين (%)",
-            "temperature": "درجة الحرارة (°م)",
-            "respiratory_rate": "معدل التنفس (مرة/دقيقة)",
-        }
-    )
-    st.dataframe(overview, use_container_width=True, hide_index=True)
+    critical_patients = sum(state == "CRITICAL" for state in patient_status.values())
+    warning_patients = sum(state == "WARNING" for state in patient_status.values())
+    stable_patients = len(frame) - critical_patients - warning_patients
+    col1, col2, col3, col4, col5 = st.columns(5)
+    col1.metric("المرضى الافتراضيون", len(frame))
+    col2.metric("مستقرون", stable_patients)
+    col3.metric("بحالة تحذير", warning_patients)
+    col4.metric("بحالة حرجة", critical_patients)
+    col5.metric("فترة التحديث", f"{SETTINGS.update_interval_seconds} ثانية")
 
-    st.subheader("التنبيهات الحالية")
+    st.markdown('<div class="rt-section">المراقبة المباشرة للمرضى</div>', unsafe_allow_html=True)
+
+    metric_specs = [
+        ("heart_rate", "نبض القلب", "نبضة/د", 0),
+        ("spo2", "تشبع الأكسجين", "%", 1),
+        ("temperature", "درجة الحرارة", "°م", 1),
+        ("respiratory_rate", "معدل التنفس", "/د", 0),
+    ]
+    card_columns = st.columns(2)
+    for index, (_, patient) in enumerate(frame.iterrows()):
+        state = patient_status.get(patient["patient_id"], "OK")
+        state_class, state_label = {
+            "OK": ("rt-status-ok", "مستقر ضمن حدود المحاكاة"),
+            "WARNING": ("rt-status-warn", "تحذير"),
+            "CRITICAL": ("rt-status-critical", "تنبيه حرج"),
+        }[state]
+        vitals_html = "".join(
+            f'<div class="rt-vital"><div class="rt-vital-label">{label}</div>'
+            f'<div class="rt-vital-value">{float(patient[key]):.{digits}f}'
+            f'<span class="rt-vital-unit">{unit}</span></div></div>'
+            for key, label, unit, digits in metric_specs
+        )
+        card_html = (
+            f'<div class="rt-patient-card"><div class="rt-patient-top">'
+            f'<div><div class="rt-patient-name">{patient["display_name"]}</div>'
+            f'<div class="rt-patient-id">{patient["patient_id"]}</div></div>'
+            f'<span class="rt-status {state_class}">{state_label}</span></div>'
+            f'<div class="rt-vitals">{vitals_html}</div></div>'
+        )
+        with card_columns[index % 2]:
+            st.markdown(card_html, unsafe_allow_html=True)
+
+    st.markdown('<div class="rt-section">التنبيهات الحالية</div>', unsafe_allow_html=True)
     if current_alerts:
         st.dataframe(
             translate_alerts([alert.to_dict() for alert in current_alerts]),
@@ -117,7 +164,7 @@ def monitoring_panel() -> None:
     else:
         st.success("لا توجد قراءات خارج المجالات المحددة في هذه الدورة.")
 
-    st.subheader("سجل التنبيهات المحفوظ")
+    st.markdown('<div class="rt-section">سجل التنبيهات المحفوظ</div>', unsafe_allow_html=True)
     history = get_recent_alerts(limit=100)
     if history:
         st.dataframe(
@@ -135,7 +182,7 @@ def monitoring_panel() -> None:
 monitoring_panel()
 
 st.divider()
-st.header("مراقبة أداء النظام")
+st.markdown('<div class="rt-section">مراقبة أداء النظام</div>', unsafe_allow_html=True)
 performance_history = get_recent_performance_metrics(limit=100)
 if performance_history:
     performance_frame = pd.DataFrame(performance_history)
@@ -153,6 +200,7 @@ if performance_history:
         title="زمن معالجة دورة المراقبة عبر الزمن",
         labels={"timestamp": "الوقت (UTC)", "cycle_duration_ms": "الزمن (مللي ثانية)"},
     )
+    style_figure(performance_chart)
     st.plotly_chart(performance_chart, use_container_width=True)
     performance_export = performance_frame.drop(columns=["id"], errors="ignore")
     st.download_button(
@@ -165,7 +213,7 @@ else:
     st.info("ستظهر قياسات الأداء بعد بدء دورات المحاكاة.")
 
 st.divider()
-st.header("السجل التاريخي وتحليل المؤشرات")
+st.markdown('<div class="rt-section">السجل التاريخي وتحليل المؤشرات</div>', unsafe_allow_html=True)
 st.caption("تعتمد الرسوم البيانية على القراءات المحفوظة في قاعدة بيانات SQLite المحلية.")
 
 patient_ids = get_patient_ids()
@@ -211,6 +259,7 @@ else:
             hovermode="x unified",
             font=dict(family="Arial"),
         )
+        style_figure(chart)
         st.plotly_chart(chart, use_container_width=True)
 
         values = history_frame[selected_metric].astype(float).tolist()
@@ -221,7 +270,7 @@ else:
             "stable": "اتجاه مستقر",
             "insufficient_data": "بيانات غير كافية للتحليل",
         }
-        st.subheader("تحليل اتجاه المؤشر")
+        st.markdown('<div class="rt-section">تحليل اتجاه المؤشر</div>', unsafe_allow_html=True)
         if trend["direction"] == "insufficient_data":
             st.info("نحتاج إلى أربع قراءات على الأقل لتحليل الاتجاه.")
         else:
@@ -232,7 +281,7 @@ else:
             )
 
         anomalies = detect_anomalies(values)
-        st.subheader("اكتشاف القراءات غير المعتادة")
+        st.markdown('<div class="rt-section">اكتشاف القراءات غير المعتادة</div>', unsafe_allow_html=True)
         if anomalies:
             anomaly_rows = []
             for anomaly in anomalies:
