@@ -31,14 +31,37 @@ st.set_page_config(
 
 apply_rtl()
 
-st.sidebar.title("🩺 RT-PMS")
-st.sidebar.caption("نظام مراقبة المرضى في الزمن الحقيقي")
-st.sidebar.info("محاكاة أكاديمية ببيانات اصطناعية فقط.")
-st.title("🩺 نظام مراقبة المرضى في الزمن الحقيقي")
-st.caption("RT-PMS | محاكاة تعليمية محلية باستخدام بيانات اصطناعية")
+st.sidebar.markdown(
+    """
+    <div style="padding:18px 8px 20px;text-align:center">
+      <div style="font-size:2rem">✚</div>
+      <div style="font-size:1.45rem;font-weight:800;letter-spacing:1px;color:#eaf6ff">RT-PMS</div>
+      <div style="font-size:.78rem;color:#91a9bf;margin-top:4px">REAL-TIME PATIENT MONITORING</div>
+      <div style="height:1px;background:rgba(148,163,184,.16);margin:18px 8px 10px"></div>
+      <div style="font-size:.82rem;color:#b8c9d9">نظام مراقبة المرضى</div>
+      <div style="font-size:.72rem;color:#28c997;margin-top:8px">● وضع المحاكاة المحلية</div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+st.sidebar.caption("منصة أكاديمية لعرض البيانات الاصطناعية وتحليلها.")
+
+st.markdown(
+    """
+    <section class="rt-hero">
+      <div class="rt-kicker">REAL-TIME MONITORING PLATFORM</div>
+      <div class="rt-hero-title">لوحة المراقبة الذكية</div>
+      <div class="rt-hero-sub">متابعة لحظية للقراءات الافتراضية، التنبيهات، وتحليل أداء النظام من واجهة موحدة.</div>
+      <span class="rt-chip">● النظام يعمل محلياً</span>
+      <span class="rt-chip">تحديث كل ثانيتين</span>
+      <span class="rt-chip">10 مرضى افتراضيين</span>
+    </section>
+    """,
+    unsafe_allow_html=True,
+)
 st.warning(
-    "تنبيه: هذا المشروع محاكاة أكاديمية تعليمية، وليس جهازاً طبياً أو أداة تشخيص. "
-    "لا يجوز استخدامه لاتخاذ قرارات تتعلق بعلاج مرضى حقيقيين."
+    "تنبيه أكاديمي: هذه محاكاة تعليمية ببيانات اصطناعية فقط، وليست جهازاً طبياً أو أداة تشخيص، "
+    "ولا يجوز استخدامها لاتخاذ قرارات تخص مرضى حقيقيين."
 )
 
 init_database()
