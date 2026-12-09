@@ -3,8 +3,20 @@ name: بناء تطبيق RT-PMS لويندوز
 on:
   workflow_dispatch:
   push:
-    tags:
-      - "desktop-v*"
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - "desktop_launcher.py"
+      - "database/storage.py"
+      - "app.py"
+      - "pages/**"
+      - "analytics/**"
+      - "alerts/**"
+      - "config/**"
+      - "simulation/**"
+      - "ui/**"
+      - "requirements.txt"
+      - ".github/workflows/build-windows.yml"
 
 permissions:
   contents: read
