@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import sqlite3
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DB_PATH = PROJECT_ROOT / "data" / "rt_pms.sqlite3"
@@ -18,9 +19,19 @@ def _connect(db_path: str | Path = DEFAULT_DB_PATH) -> sqlite3.Connection:
     return connection
 
 
+@contextmanager
+def _database(db_path: str | Path = DEFAULT_DB_PATH) -> Iterator[sqlite3.Connection]:
+    connection = _connect(db_path)
+    try:
+        with connection:
+            yield connection
+    finally:
+        connection.close()
+
+
 def init_database(db_path: str | Path = DEFAULT_DB_PATH) -> None:
     """Create the local database and required tables if they do not exist."""
-    with _connect(db_path) as connection:
+    with _database(db_path) as connection:
         connection.execute(
             """
             CREATE TABLE IF NOT EXISTS readings (
