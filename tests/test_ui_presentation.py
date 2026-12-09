@@ -1,4 +1,6 @@
-from ui.presentation import METRIC_LABELS, translate_alerts
+import plotly.graph_objects as go
+
+from ui.presentation import METRIC_LABELS, style_figure, translate_alerts
 
 
 def test_metric_labels_cover_all_four_vitals() -> None:
@@ -34,3 +36,25 @@ def test_translate_alerts_returns_arabic_columns_and_severity() -> None:
 
 def test_translate_alerts_handles_empty_input() -> None:
     assert translate_alerts([]).empty
+
+
+
+def test_style_figure_preserves_distinct_colors_for_comparison_lines() -> None:
+    figure = go.Figure()
+    figure.add_scatter(x=[1, 2], y=[2, 3], mode="lines", line={"color": "#ff0000"})
+    figure.add_scatter(x=[1, 2], y=[3, 2], mode="lines", line={"color": "#00ff00"})
+
+    style_figure(figure)
+
+    assert figure.data[0].line.color == "#ff0000"
+    assert figure.data[1].line.color == "#00ff00"
+    assert figure.data[0].line.width == 2.8
+
+
+def test_style_figure_uses_brand_color_for_single_line() -> None:
+    figure = go.Figure()
+    figure.add_scatter(x=[1, 2], y=[2, 3], mode="lines")
+
+    style_figure(figure)
+
+    assert figure.data[0].line.color == "#36c5d8"
