@@ -18,6 +18,30 @@ The repository is being initialized. The first implementation milestone is a wor
 - Visualize trends and export data to CSV.
 - Measure update and alert-processing latency for the real-time systems study.
 
+## Current implementation
+
+- Synthetic simulation engine for 10 patients.
+- Periodic Streamlit dashboard refresh.
+- Educational warning and critical alert rules for all four vital-sign metrics.
+- Current alert view and a bounded recent alert history (up to 100 events).
+- Automated tests for simulation bounds and alert classification.
+
+## Run and test locally
+
+```bash
+python -m venv .venv
+# Windows: .venv\\Scripts\\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Run automated tests with:
+
+```bash
+python -m pytest -q
+```
+
 ## Technology
 
 Python, Streamlit, Plotly, Pandas, and SQLite. The project is designed to run locally without paid services or external medical devices.
