@@ -1,16 +1,22 @@
 """نقطة تشغيل تطبيق نظام مراقبة المرضى RT-PMS."""
 
+import time
+
 import pandas as pd
 import plotly.express as px
 import streamlit as st
+
+from analytics.anomalies import describe_trend, detect_anomalies
 
 from alerts.rules import evaluate_readings
 from config.settings import SETTINGS
 from database.storage import (
     get_patient_ids,
     get_recent_alerts,
+    get_recent_performance_metrics,
     get_recent_readings,
     init_database,
+    save_performance_metric,
     save_snapshot,
 )
 from simulation.engine import SimulationEngine
@@ -95,10 +101,30 @@ def translate_alerts(alerts: list[dict]) -> pd.DataFrame:
 @st.fragment(run_every=SETTINGS.update_interval_seconds)
 def monitoring_panel() -> None:
     """تحديث القراءات وتقييم التنبيهات وحفظ كل دورة محاكاة."""
+    cycle_started = time.perf_counter()
+    simulation_started = time.perf_counter()
     readings = st.session_state.simulation_engine.step()
-    current_alerts = evaluate_readings(readings)
+    simulation_ms = (time.perf_counter() - simulation_started) * 1000
 
+    alert_started = time.perf_counter()
+    current_alerts = evaluate_readings(readings)
+    alert_ms = (time.perf_counter() - alert_started) * 1000
+
+    storage_started = time.perf_counter()
     save_snapshot(readings, [alert.to_dict() for alert in current_alerts])
+    storage_ms = (time.perf_counter() - storage_started) * 1000
+    cycle_ms = (time.perf_counter() - cycle_started) * 1000
+    save_performance_metric(
+        {
+            "timestamp": readings[0]["timestamp"],
+            "cycle_duration_ms": cycle_ms,
+            "simulation_duration_ms": simulation_ms,
+            "alert_duration_ms": alert_ms,
+            "storage_duration_ms": storage_ms,
+            "readings_count": len(readings),
+            "alerts_count": len(current_alerts),
+        }
+    )
 
     frame = pd.DataFrame(readings)
     critical_count = sum(alert.severity == "CRITICAL" for alert in current_alerts)
@@ -154,9 +180,40 @@ def monitoring_panel() -> None:
         st.info("لم يتم تسجيل أي تنبيه حتى الآن.")
 
     st.caption(f"وقت آخر تحديث (UTC): {frame['timestamp'].iloc[0]}")
+    st.caption(f"زمن معالجة الدورة الحالية: {cycle_ms:.3f} مللي ثانية")
 
 
 monitoring_panel()
+
+st.divider()
+st.header("مراقبة أداء النظام")
+performance_history = get_recent_performance_metrics(limit=100)
+if performance_history:
+    performance_frame = pd.DataFrame(performance_history)
+    average_cycle = performance_frame["cycle_duration_ms"].mean()
+    maximum_cycle = performance_frame["cycle_duration_ms"].max()
+    average_alert = performance_frame["alert_duration_ms"].mean()
+    perf_col1, perf_col2, perf_col3 = st.columns(3)
+    perf_col1.metric("متوسط زمن الدورة", f"{average_cycle:.3f} مللي ثانية")
+    perf_col2.metric("أعلى زمن دورة مسجل", f"{maximum_cycle:.3f} مللي ثانية")
+    perf_col3.metric("متوسط زمن فحص التنبيهات", f"{average_alert:.3f} مللي ثانية")
+    performance_chart = px.line(
+        performance_frame,
+        x="timestamp",
+        y="cycle_duration_ms",
+        title="زمن معالجة دورة المراقبة عبر الزمن",
+        labels={"timestamp": "الوقت (UTC)", "cycle_duration_ms": "الزمن (مللي ثانية)"},
+    )
+    st.plotly_chart(performance_chart, use_container_width=True)
+    performance_export = performance_frame.drop(columns=["id"], errors="ignore")
+    st.download_button(
+        "تنزيل قياسات أداء النظام بصيغة CSV",
+        data=performance_export.to_csv(index=False).encode("utf-8-sig"),
+        file_name="rt_pms_performance.csv",
+        mime="text/csv",
+    )
+else:
+    st.info("ستظهر قياسات الأداء بعد بدء دورات المحاكاة.")
 
 st.divider()
 st.header("السجل التاريخي وتحليل المؤشرات")
@@ -206,6 +263,44 @@ else:
             font=dict(family="Arial"),
         )
         st.plotly_chart(chart, use_container_width=True)
+
+        values = history_frame[selected_metric].astype(float).tolist()
+        trend = describe_trend(values)
+        trend_labels = {
+            "increasing": "اتجاه تصاعدي",
+            "decreasing": "اتجاه تنازلي",
+            "stable": "اتجاه مستقر",
+            "insufficient_data": "بيانات غير كافية للتحليل",
+        }
+        st.subheader("تحليل اتجاه المؤشر")
+        if trend["direction"] == "insufficient_data":
+            st.info("نحتاج إلى أربع قراءات على الأقل لتحليل الاتجاه.")
+        else:
+            st.metric(
+                "الاتجاه العام",
+                trend_labels[str(trend["direction"])],
+                delta=f"التغير بين متوسط النصفين: {trend['change']}",
+            )
+
+        anomalies = detect_anomalies(values)
+        st.subheader("اكتشاف القراءات غير المعتادة")
+        if anomalies:
+            anomaly_rows = []
+            for anomaly in anomalies:
+                index = int(anomaly["index"])
+                anomaly_rows.append(
+                    {
+                        "وقت القراءة": str(history_frame.iloc[index]["timestamp"]),
+                        "قيمة القراءة": anomaly["value"],
+                        "درجة الابتعاد الإحصائي": round(float(anomaly["score"]), 2),
+                    }
+                )
+            st.dataframe(pd.DataFrame(anomaly_rows), use_container_width=True, hide_index=True)
+            st.caption("هذا كشف إحصائي تعليمي للقيم البعيدة عن نمط السلسلة، وليس تشخيصاً طبياً.")
+        elif len(values) < 10:
+            st.info("نحتاج إلى عشر قراءات على الأقل قبل فحص القيم غير المعتادة.")
+        else:
+            st.success("لم تُكتشف قيم شاذة إحصائياً ضمن القراءات المعروضة.")
 
         export_frame = history_frame.drop(columns=["id"], errors="ignore").rename(
             columns={
