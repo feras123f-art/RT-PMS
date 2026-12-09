@@ -7,12 +7,12 @@ import streamlit as st
 from analytics.anomalies import describe_trend, detect_anomalies
 from config.settings import SETTINGS
 from database.storage import get_patient_ids, get_recent_readings, init_database
-from ui.presentation import METRIC_LABELS, apply_rtl
+from ui.presentation import METRIC_LABELS, apply_rtl, page_header, style_figure
 
+st.set_page_config(page_title="التحليلات والاتجاهات | RT-PMS", page_icon="📈", layout="wide")
 apply_rtl()
 init_database()
-st.title("📈 التحليلات والاتجاهات")
-st.caption("تحليل إحصائي تعليمي للقراءات الاصطناعية، وليس تشخيصاً طبياً.")
+page_header("التحليلات والاتجاهات", "قراءة إحصائية للبيانات الاصطناعية واكتشاف القيم غير المعتادة.", "DATA ANALYTICS")
 
 patient_ids = get_patient_ids()
 if not patient_ids:
@@ -50,10 +50,11 @@ chart = px.line(
     title=f"{METRIC_LABELS[metric]} — {patient_id}",
     labels={"timestamp": "الوقت (UTC)", metric: METRIC_LABELS[metric]},
 )
+style_figure(chart)
 st.plotly_chart(chart, use_container_width=True)
 
 anomalies = detect_anomalies(values)
-st.subheader("القراءات غير المعتادة إحصائياً")
+st.markdown('<div class="rt-section">القراءات غير المعتادة إحصائياً</div>', unsafe_allow_html=True)
 if anomalies:
     rows = [
         {
