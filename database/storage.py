@@ -74,6 +74,27 @@ def init_database(db_path: str | Path = DEFAULT_DB_PATH) -> None:
             """
         )
 
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS performance_metrics (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                timestamp TEXT NOT NULL,
+                cycle_duration_ms REAL NOT NULL,
+                simulation_duration_ms REAL NOT NULL,
+                alert_duration_ms REAL NOT NULL,
+                storage_duration_ms REAL NOT NULL,
+                readings_count INTEGER NOT NULL,
+                alerts_count INTEGER NOT NULL
+            )
+            """
+        )
+        connection.execute(
+            """
+            CREATE INDEX IF NOT EXISTS idx_performance_time
+            ON performance_metrics (timestamp)
+            """
+        )
+
 
 def save_snapshot(
     readings: list[dict[str, Any]],
@@ -157,3 +178,37 @@ def get_patient_ids(db_path: str | Path = DEFAULT_DB_PATH) -> list[str]:
             "SELECT DISTINCT patient_id FROM readings ORDER BY patient_id"
         ).fetchall()
     return [str(row["patient_id"]) for row in rows]
+
+
+def save_performance_metric(
+    metric: dict[str, Any],
+    db_path: str | Path = DEFAULT_DB_PATH,
+) -> None:
+    """احفظ قياسات أداء دورة محاكاة واحدة."""
+    with _database(db_path) as connection:
+        connection.execute(
+            """
+            INSERT INTO performance_metrics (
+                timestamp, cycle_duration_ms, simulation_duration_ms,
+                alert_duration_ms, storage_duration_ms, readings_count, alerts_count
+            ) VALUES (
+                :timestamp, :cycle_duration_ms, :simulation_duration_ms,
+                :alert_duration_ms, :storage_duration_ms, :readings_count, :alerts_count
+            )
+            """,
+            metric,
+        )
+
+
+def get_recent_performance_metrics(
+    limit: int = 100,
+    db_path: str | Path = DEFAULT_DB_PATH,
+) -> list[dict[str, Any]]:
+    """استرجع أحدث قياسات الأداء بترتيب زمني."""
+    if limit < 1:
+        raise ValueError("limit must be greater than zero")
+    with _database(db_path) as connection:
+        rows = connection.execute(
+            "SELECT * FROM performance_metrics ORDER BY id DESC LIMIT ?", (limit,)
+        ).fetchall()
+    return [dict(row) for row in reversed(rows)]
