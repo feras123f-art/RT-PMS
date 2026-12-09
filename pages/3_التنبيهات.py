@@ -4,8 +4,9 @@ import pandas as pd
 import streamlit as st
 
 from database.storage import get_recent_alerts, init_database
-from ui.presentation import translate_alerts
+from ui.presentation import translate_alerts, apply_rtl
 
+apply_rtl()
 init_database()
 st.title("🔔 مركز التنبيهات")
 st.caption("سجل التنبيهات الناتجة عن قواعد المحاكاة التعليمية.")
