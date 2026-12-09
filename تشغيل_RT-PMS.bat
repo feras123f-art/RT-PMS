@@ -30,6 +30,9 @@ if not exist ".venv\Scripts\python.exe" (
     if errorlevel 1 goto error
 )
 
+".venv\\Scripts\\python.exe" -c "import sys; raise SystemExit(0 if sys.version_info >= (3,10) else 1)"
+if errorlevel 1 goto version_error
+
 echo التحقق من المكتبات المطلوبة...
 ".venv\Scripts\python.exe" -m pip install --disable-pip-version-check -q -r requirements.txt
 if errorlevel 1 goto error
@@ -39,6 +42,12 @@ echo تشغيل RT-PMS وفتح المتصفح...
 ".venv\Scripts\python.exe" -m streamlit run app.py --server.address 127.0.0.1 --server.port 8501 --server.headless true --browser.gatherUsageStats false
 if errorlevel 1 goto error
 goto end
+
+:version_error
+echo.
+echo إصدار Python أقدم من 3.10. ثبّت Python 3.10 أو أحدث ثم أعد المحاولة.
+pause
+exit /b 1
 
 :error
 echo.
