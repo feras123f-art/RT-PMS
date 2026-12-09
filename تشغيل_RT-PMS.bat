@@ -39,7 +39,7 @@ if errorlevel 1 goto error
 
 echo.
 echo تشغيل RT-PMS وفتح المتصفح...
-".venv\Scripts\python.exe" -m streamlit run app.py --server.address 127.0.0.1 --server.port 8501 --server.headless true --browser.gatherUsageStats false
+".venv\Scripts\python.exe" run_local.py
 if errorlevel 1 goto error
 goto end
 
