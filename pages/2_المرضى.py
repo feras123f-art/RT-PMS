@@ -26,6 +26,15 @@ if frame.empty:
     st.stop()
 
 latest = frame.iloc[-1]
+st.markdown(
+    f'<div class="rt-patient-card"><div class="rt-patient-top">'
+    f'<div><div class="rt-patient-name">ملف المريض {patient_id}</div>'
+    f'<div class="rt-patient-id">سجل تاريخي للقراءات الاصطناعية المحفوظة</div></div>'
+    f'<span class="rt-status rt-status-ok">ملف افتراضي</span></div>'
+    f'<div class="rt-hero-sub">عدد القراءات المتاحة: {len(frame)}'
+    f' &nbsp; | &nbsp; آخر قراءة محفوظة: {latest["timestamp"]}</div></div>',
+    unsafe_allow_html=True,
+)
 columns = st.columns(4)
 for column, (key, label) in zip(columns, METRIC_LABELS.items()):
     column.metric(label, f"{latest[key]:.1f}")
@@ -44,6 +53,7 @@ display = frame.rename(
 ).drop(columns=["id"], errors="ignore")
 st.dataframe(display, use_container_width=True, hide_index=True)
 
+st.markdown('<div class="rt-section">استكشاف المؤشرات الحيوية</div>', unsafe_allow_html=True)
 metric = st.selectbox(
     "المؤشر المراد رسمه",
     list(METRIC_LABELS),
