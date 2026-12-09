@@ -51,3 +51,22 @@ def translate_alerts(alerts: list[dict]) -> pd.DataFrame:
     }
     frame["تفاصيل التنبيه"] = frame["تفاصيل التنبيه"].replace(replacements, regex=True)
     return frame
+
+
+def apply_rtl() -> None:
+    """تطبيق تنسيق عربي موحد على صفحات Streamlit."""
+    import streamlit as st
+
+    st.markdown(
+        """
+        <style>
+        html, body, [class*="css"] { direction: rtl; text-align: right; }
+        [data-testid="stAppViewContainer"],
+        [data-testid="stSidebar"],
+        [data-testid="stMarkdownContainer"] { direction: rtl; text-align: right; }
+        [data-testid="stMetric"] { direction: rtl; text-align: right; }
+        [data-testid="stDataFrame"], [data-testid="stTable"] { direction: rtl; }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
