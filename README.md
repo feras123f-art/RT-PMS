@@ -1,64 +1,99 @@
-# RT-PMS — Real-Time Patient Monitoring System
+# RT-PMS — نظام مراقبة المرضى في الزمن الحقيقي
 
-An educational, local-first simulation of a real-time patient monitoring system.
+مشروع أكاديمي يحاكي نظاماً لمراقبة المؤشرات الحيوية لعشرة مرضى افتراضيين، مع تحديث دوري وتنبيهات وسجل تاريخي.
 
-## Project status
+## حالة المشروع
 
-**Phase 1 — Repository foundation**
+**مرحلة التنفيذ العملي**
 
-The repository is being initialized. The first implementation milestone is a working simulation of 10 synthetic patients and their vital signs.
+## الوظائف المخططة
 
-## Planned capabilities
+- مراقبة 10 مرضى افتراضيين.
+- توليد قراءات نبض القلب (HR)، وتشبع الأكسجين (SpO₂)، ودرجة الحرارة (TEMP)، ومعدل التنفس (RR).
+- عرض القراءات في لوحة تحكم عربية.
+- تطبيق قواعد تنبيه تعليمية قابلة للتعديل.
+- حفظ القراءات وسجل التنبيهات محلياً.
+- عرض الرسوم البيانية التاريخية لكل مريض.
+- تصدير القراءات إلى ملفات CSV.
+- قياس زمن التحديث ومعالجة التنبيهات لدراسة أنظمة الزمن الحقيقي.
 
-- Monitor 10 simulated patients.
-- Generate heart rate (HR), oxygen saturation (SpO₂), body temperature (TEMP), and respiratory rate (RR).
-- Display live-style updates in a Streamlit dashboard.
-- Apply configurable educational alert rules.
-- Store readings and alert history locally.
-- Visualize trends and export data to CSV.
-- Measure update and alert-processing latency for the real-time systems study.
+## الوظائف المنفذة برمجياً
 
-## Current implementation
+- محرك محاكاة لعشرة مرضى.
+- تحديث دوري للوحة التحكم باستخدام Streamlit.
+- قواعد تنبيه تحذيرية وحرجة للمؤشرات الحيوية الأربعة.
+- عرض التنبيهات الحالية وسجل آخر التنبيهات.
+- تخزين محلي باستخدام SQLite.
+- رسوم بيانية تاريخية لكل مريض ولكل مؤشر حيوي.
+- تصدير قراءات المريض المحدد إلى CSV.
+- واجهة عربية باتجاه من اليمين إلى اليسار (RTL).
+- اختبارات آلية للمحاكاة وقواعد التنبيه والتخزين.
 
-- Synthetic simulation engine for 10 patients.
-- Periodic Streamlit dashboard refresh.
-- Educational warning and critical alert rules for all four vital-sign metrics.
-- Current alert view and a bounded recent alert history (up to 100 events).
-- Local SQLite persistence for patient readings and generated alerts.
-- Per-patient historical charts for each vital-sign metric.
-- CSV export of a selected patient's stored readings.
-- Automated tests for simulation bounds and alert classification.
+## متطلبات التشغيل
 
-## Run and test locally
+- Python 3.10 أو أحدث.
+- اتصال بالإنترنت مطلوب فقط لتنزيل المكتبات أول مرة.
+- لا يحتاج المشروع إلى خدمات مدفوعة أو أجهزة طبية خارجية.
+
+## تثبيت وتشغيل المشروع
+
+أنشئ بيئة افتراضية:
 
 ```bash
 python -m venv .venv
-# Windows: .venv\\Scripts\\activate
-# macOS/Linux: source .venv/bin/activate
+```
+
+في Windows:
+
+```bash
+.venv\\Scripts\\activate
+```
+
+في Linux أو macOS:
+
+```bash
+source .venv/bin/activate
+```
+
+ثبّت المكتبات:
+
+```bash
 pip install -r requirements.txt
+```
+
+شغّل التطبيق:
+
+```bash
 streamlit run app.py
 ```
 
-SQLite data is created automatically at `data/rt_pms.sqlite3` when the app starts. The database is local to the machine running the app and is excluded from Git.
-
-Run automated tests with:
+## تشغيل الاختبارات
 
 ```bash
 python -m pytest -q
 ```
 
-## Technology
+## قاعدة البيانات
 
-Python, Streamlit, Plotly, Pandas, and SQLite. The project is designed to run locally without paid services or external medical devices.
+ينشئ التطبيق قاعدة البيانات تلقائياً في المسار:
 
-## Safety and scope
+`data/rt_pms.sqlite3`
 
-This project uses synthetic data only. It is an academic simulation, not a medical device, diagnostic tool, or substitute for professional medical care. Its timing model is intended for soft real-time study; hard real-time guarantees are not claimed.
+تُحفظ القراءات والتنبيهات محلياً على الجهاز الذي يشغّل التطبيق، ولا يتم رفع قاعدة البيانات إلى GitHub.
 
-## Run locally
+## التقنيات المستخدمة
 
-Setup instructions will be added as the application is implemented.
+- Python
+- Streamlit
+- Pandas
+- Plotly
+- SQLite
+- Pytest
 
-## License
+## النطاق والسلامة
 
-No license has been selected yet. All rights remain with the repository owner.
+يستخدم المشروع بيانات اصطناعية فقط لأغراض التعليم والبحث. لا يُعد جهازاً طبياً أو أداة تشخيص أو بديلاً عن الرعاية الطبية المهنية. يدرس المشروع نموذج الزمن الحقيقي المرن (Soft Real-Time)، ولا يدّعي ضمانات الزمن الحقيقي الصارم (Hard Real-Time).
+
+## الترخيص
+
+لم يتم اختيار ترخيص مفتوح المصدر حتى الآن. جميع الحقوق محفوظة لمالك المستودع.
