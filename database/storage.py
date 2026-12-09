@@ -81,7 +81,7 @@ def save_snapshot(
     db_path: str | Path = DEFAULT_DB_PATH,
 ) -> None:
     """Persist one simulation snapshot and its alerts in a single transaction."""
-    with _connect(db_path) as connection:
+    with _database(db_path) as connection:
         connection.executemany(
             """
             INSERT INTO readings (
@@ -118,7 +118,7 @@ def get_recent_readings(
     if limit < 1:
         raise ValueError("limit must be greater than zero")
 
-    with _connect(db_path) as connection:
+    with _database(db_path) as connection:
         if patient_id:
             rows = connection.execute(
                 """
@@ -143,8 +143,17 @@ def get_recent_alerts(
     if limit < 1:
         raise ValueError("limit must be greater than zero")
 
-    with _connect(db_path) as connection:
+    with _database(db_path) as connection:
         rows = connection.execute(
             "SELECT * FROM alerts ORDER BY id DESC LIMIT ?", (limit,)
         ).fetchall()
     return [dict(row) for row in reversed(rows)]
+
+
+def get_patient_ids(db_path: str | Path = DEFAULT_DB_PATH) -> list[str]:
+    """Return distinct patient IDs present in the readings table."""
+    with _database(db_path) as connection:
+        rows = connection.execute(
+            "SELECT DISTINCT patient_id FROM readings ORDER BY patient_id"
+        ).fetchall()
+    return [str(row["patient_id"]) for row in rows]
