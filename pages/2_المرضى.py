@@ -6,8 +6,9 @@ import streamlit as st
 
 from config.settings import SETTINGS
 from database.storage import get_patient_ids, get_recent_readings, init_database
-from ui.presentation import METRIC_LABELS
+from ui.presentation import METRIC_LABELS, apply_rtl
 
+apply_rtl()
 init_database()
 st.title("👥 ملفّات المرضى الافتراضيين")
 st.caption("استعراض القراءات الاصطناعية المحفوظة لكل مريض.")
