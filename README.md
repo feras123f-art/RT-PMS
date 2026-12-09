@@ -25,6 +25,8 @@ The repository is being initialized. The first implementation milestone is a wor
 - Educational warning and critical alert rules for all four vital-sign metrics.
 - Current alert view and a bounded recent alert history (up to 100 events).
 - Local SQLite persistence for patient readings and generated alerts.
+- Per-patient historical charts for each vital-sign metric.
+- CSV export of a selected patient's stored readings.
 - Automated tests for simulation bounds and alert classification.
 
 ## Run and test locally
