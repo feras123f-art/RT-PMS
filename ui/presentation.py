@@ -78,6 +78,22 @@ def apply_rtl() -> None:
         [data-testid="stSidebar"] [data-testid="stRadio"] label { 
           padding: .48rem .65rem; border-radius: 10px; transition: .2s ease;
         }
+        [data-testid="stSidebar"] [data-testid="stSidebarNav"] { padding: 4px 10px 14px; }
+        [data-testid="stSidebar"] [data-testid="stSidebarNav"] a {
+          border:1px solid transparent; border-radius:11px; margin:3px 0;
+          padding:9px 12px; color:#b8c9d9; transition:all .18s ease;
+        }
+        [data-testid="stSidebar"] [data-testid="stSidebarNav"] a:hover {
+          background:rgba(54,197,216,.09); border-color:rgba(54,197,216,.16);
+          color:#eaf8ff;
+        }
+        [data-testid="stSidebar"] [data-testid="stSidebarNav"] a[aria-current="page"] {
+          background:linear-gradient(100deg,rgba(31,130,157,.22),rgba(40,100,150,.13));
+          border-color:rgba(54,197,216,.25); color:#75e0e5; font-weight:700;
+        }
+        [data-testid="stSidebar"] [data-testid="stSidebarNav"] span {
+          font-size:.91rem;
+        }
         [data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
           background: rgba(54,197,216,.10);
         }
@@ -95,6 +111,7 @@ def apply_rtl() -> None:
         [data-testid="stMetricValue"] { color:#f5f9ff !important; font-weight:700; }
         [data-testid="stMetricDelta"] { direction:rtl; }
         [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] { }
+        [data-testid="stDataFrame"] [role="grid"], [data-testid="stTable"] { direction:rtl; }
         [data-testid="stDataFrame"], [data-testid="stTable"] {
           border:1px solid var(--rt-line); border-radius:14px; overflow:hidden;
         }
@@ -141,11 +158,13 @@ def apply_rtl() -> None:
         }
 
         .rt-patient-card {
+          transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
           background:linear-gradient(145deg,rgba(18,34,54,.98),rgba(12,25,41,.98));
           border:1px solid rgba(148,163,184,.16); border-radius:17px;
           padding:17px 18px; margin:0 0 14px;
           box-shadow:0 10px 28px rgba(0,0,0,.12);
         }
+        .rt-patient-card:hover {transform:translateY(-2px);border-color:rgba(54,197,216,.30);box-shadow:0 14px 32px rgba(0,0,0,.2);}
         .rt-patient-top {display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;}
         .rt-patient-name {font-size:1rem;font-weight:700;color:#edf6ff;}
         .rt-patient-id {font-size:.76rem;color:#91a9bf;margin-top:3px;}
@@ -166,6 +185,13 @@ def apply_rtl() -> None:
         }
         .rt-section:before {
           content:''; width:4px; height:22px; border-radius:4px; background:var(--rt-cyan);
+        }
+        @media(max-width:768px) {
+          [data-testid="stSidebar"] [data-testid="stSidebarNav"] a {padding:8px 9px;}
+          .rt-status {font-size:.68rem;padding:4px 7px;}
+          .rt-patient-card {padding:13px 12px;}
+          .rt-vital-value {font-size:.96rem;}
+          [data-testid="stDataFrame"] {font-size:.82rem;}
         }
         @media(max-width:768px) {
           .block-container { padding:1rem .8rem 2rem; }
