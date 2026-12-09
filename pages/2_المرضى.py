@@ -6,12 +6,12 @@ import streamlit as st
 
 from config.settings import SETTINGS
 from database.storage import get_patient_ids, get_recent_readings, init_database
-from ui.presentation import METRIC_LABELS, apply_rtl
+from ui.presentation import METRIC_LABELS, apply_rtl, page_header, style_figure
 
+st.set_page_config(page_title="ملفات المرضى الافتراضيين | RT-PMS", page_icon="👥", layout="wide")
 apply_rtl()
 init_database()
-st.title("👥 ملفّات المرضى الافتراضيين")
-st.caption("استعراض القراءات الاصطناعية المحفوظة لكل مريض.")
+page_header("ملفات المرضى الافتراضيين", "استعراض القراءات المحفوظة والمؤشرات الحيوية لكل مريض.", "PATIENT PROFILES")
 
 patient_ids = get_patient_ids()
 if not patient_ids:
@@ -30,7 +30,7 @@ columns = st.columns(4)
 for column, (key, label) in zip(columns, METRIC_LABELS.items()):
     column.metric(label, f"{latest[key]:.1f}")
 
-st.subheader("سجل القراءات")
+st.markdown('<div class="rt-section">سجل القراءات الحيوية</div>', unsafe_allow_html=True)
 display = frame.rename(
     columns={
         "timestamp": "وقت القراءة",
@@ -55,6 +55,7 @@ figure = px.line(
     title=f"{METRIC_LABELS[metric]} — {patient_id}",
     labels={"timestamp": "الوقت (UTC)", metric: METRIC_LABELS[metric]},
 )
+style_figure(figure)
 st.plotly_chart(figure, use_container_width=True)
 st.download_button(
     "تنزيل سجل المريض CSV",
