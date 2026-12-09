@@ -4,12 +4,12 @@ import pandas as pd
 import streamlit as st
 
 from database.storage import get_recent_alerts, init_database
-from ui.presentation import translate_alerts, apply_rtl
+from ui.presentation import translate_alerts, apply_rtl, page_header
 
+st.set_page_config(page_title="مركز التنبيهات | RT-PMS", page_icon="🔔", layout="wide")
 apply_rtl()
 init_database()
-st.title("🔔 مركز التنبيهات")
-st.caption("سجل التنبيهات الناتجة عن قواعد المحاكاة التعليمية.")
+page_header("مركز التنبيهات", "متابعة سجل التحذيرات والتنبيهات الناتجة عن المحاكاة.", "ALERT MANAGEMENT")
 
 severity = st.radio("تصفية حسب مستوى الخطورة", ["الكل", "تحذير", "حرج"], horizontal=True)
 limit = st.slider("عدد السجلات المعروضة", min_value=20, max_value=500, value=100, step=20)
