@@ -1,6 +1,7 @@
 from database.storage import (
     get_recent_alerts,
     get_recent_readings,
+    get_patient_ids,
     init_database,
     save_snapshot,
 )
@@ -61,3 +62,11 @@ def test_readings_can_be_filtered_by_patient(tmp_path) -> None:
     rows = get_recent_readings(patient_id="P-002", db_path=db_path)
     assert len(rows) == 1
     assert rows[0]["patient_id"] == "P-002"
+
+
+def test_patient_ids_returns_distinct_sorted_values(tmp_path) -> None:
+    db_path = tmp_path / "test.sqlite3"
+    init_database(db_path)
+    save_snapshot([_reading("P-002"), _reading("P-001")], [], db_path)
+
+    assert get_patient_ids(db_path) == ["P-001", "P-002"]
