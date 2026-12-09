@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import os
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_DB_PATH = PROJECT_ROOT / "data" / "rt_pms.sqlite3"
+_DATA_DIR = Path(os.environ.get("RT_PMS_DATA_DIR", PROJECT_ROOT / "data"))
+DEFAULT_DB_PATH = _DATA_DIR / "rt_pms.sqlite3"
 
 
 def _connect(db_path: str | Path = DEFAULT_DB_PATH) -> sqlite3.Connection:
