@@ -5,11 +5,12 @@ import plotly.express as px
 import streamlit as st
 
 from database.storage import get_recent_performance_metrics, init_database
+from ui.presentation import apply_rtl, page_header, style_figure
 
+st.set_page_config(page_title="أداء النظام | RT-PMS", page_icon="⚙️", layout="wide")
 apply_rtl()
 init_database()
-st.title("⚙️ أداء النظام")
-st.caption("قياسات زمن تنفيذ مكونات دورة المحاكاة.")
+page_header("أداء النظام", "مراقبة زمن تنفيذ مكونات دورة المحاكاة وكفاءة التخزين.", "SYSTEM PERFORMANCE")
 
 limit = st.slider("عدد القياسات", min_value=20, max_value=1000, value=200, step=20)
 records = get_recent_performance_metrics(limit=limit)
@@ -29,6 +30,7 @@ chart = px.line(
     title="زمن دورة المعالجة عبر الزمن",
     labels={"timestamp": "الوقت (UTC)", "cycle_duration_ms": "الزمن (مللي ثانية)"},
 )
+style_figure(chart)
 st.plotly_chart(chart, use_container_width=True)
 
 components = frame[
@@ -40,7 +42,7 @@ components = frame[
         "storage_duration_ms": "التخزين",
     }
 ).rename_axis("المكوّن").reset_index(name="متوسط الزمن (ms)")
-st.subheader("متوسط زمن المكونات")
+st.markdown('<div class="rt-section">متوسط زمن مكونات النظام</div>', unsafe_allow_html=True)
 st.bar_chart(components, x="المكوّن", y="متوسط الزمن (ms)")
 st.dataframe(frame.drop(columns=["id"], errors="ignore"), use_container_width=True, hide_index=True)
 st.download_button(
