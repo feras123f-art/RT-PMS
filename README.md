@@ -24,6 +24,7 @@ The repository is being initialized. The first implementation milestone is a wor
 - Periodic Streamlit dashboard refresh.
 - Educational warning and critical alert rules for all four vital-sign metrics.
 - Current alert view and a bounded recent alert history (up to 100 events).
+- Local SQLite persistence for patient readings and generated alerts.
 - Automated tests for simulation bounds and alert classification.
 
 ## Run and test locally
@@ -35,6 +36,8 @@ python -m venv .venv
 pip install -r requirements.txt
 streamlit run app.py
 ```
+
+SQLite data is created automatically at `data/rt_pms.sqlite3` when the app starts. The database is local to the machine running the app and is excluded from Git.
 
 Run automated tests with:
 
