@@ -1,0 +1,139 @@
+"""SQLite persistence for synthetic patient readings and generated alerts."""
+
+from __future__ import annotations
+
+import sqlite3
+from pathlib import Path
+from typing import Any
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_DB_PATH = PROJECT_ROOT / "data" / "rt_pms.sqlite3"
+
+
+def _connect(db_path: str | Path = DEFAULT_DB_PATH) -> sqlite3.Connection:
+    path = Path(db_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(path)
+    connection.row_factory = sqlite3.Row
+    return connection
+
+
+def init_database(db_path: str | Path = DEFAULT_DB_PATH) -> None:
+    """Create the local database and required tables if they do not exist."""
+    with _connect(db_path) as connection:
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS readings (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                timestamp TEXT NOT NULL,
+                patient_id TEXT NOT NULL,
+                display_name TEXT NOT NULL,
+                heart_rate REAL NOT NULL,
+                spo2 REAL NOT NULL,
+                temperature REAL NOT NULL,
+                respiratory_rate REAL NOT NULL
+            )
+            """
+        )
+        connection.execute(
+            """
+            CREATE INDEX IF NOT EXISTS idx_readings_patient_time
+            ON readings (patient_id, timestamp)
+            """
+        )
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS alerts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                timestamp TEXT NOT NULL,
+                patient_id TEXT NOT NULL,
+                patient_name TEXT NOT NULL,
+                metric TEXT NOT NULL,
+                value REAL NOT NULL,
+                unit TEXT NOT NULL,
+                severity TEXT NOT NULL,
+                message TEXT NOT NULL
+            )
+            """
+        )
+        connection.execute(
+            """
+            CREATE INDEX IF NOT EXISTS idx_alerts_time
+            ON alerts (timestamp)
+            """
+        )
+
+
+def save_snapshot(
+    readings: list[dict[str, Any]],
+    alerts: list[dict[str, Any]],
+    db_path: str | Path = DEFAULT_DB_PATH,
+) -> None:
+    """Persist one simulation snapshot and its alerts in a single transaction."""
+    with _connect(db_path) as connection:
+        connection.executemany(
+            """
+            INSERT INTO readings (
+                timestamp, patient_id, display_name, heart_rate,
+                spo2, temperature, respiratory_rate
+            ) VALUES (
+                :timestamp, :patient_id, :display_name, :heart_rate,
+                :spo2, :temperature, :respiratory_rate
+            )
+            """,
+            readings,
+        )
+        if alerts:
+            connection.executemany(
+                """
+                INSERT INTO alerts (
+                    timestamp, patient_id, patient_name, metric,
+                    value, unit, severity, message
+                ) VALUES (
+                    :timestamp, :patient_id, :patient_name, :metric,
+                    :value, :unit, :severity, :message
+                )
+                """,
+                alerts,
+            )
+
+
+def get_recent_readings(
+    limit: int = 100,
+    patient_id: str | None = None,
+    db_path: str | Path = DEFAULT_DB_PATH,
+) -> list[dict[str, Any]]:
+    """Return recent readings, optionally filtered to one patient."""
+    if limit < 1:
+        raise ValueError("limit must be greater than zero")
+
+    with _connect(db_path) as connection:
+        if patient_id:
+            rows = connection.execute(
+                """
+                SELECT * FROM readings
+                WHERE patient_id = ?
+                ORDER BY id DESC LIMIT ?
+                """,
+                (patient_id, limit),
+            ).fetchall()
+        else:
+            rows = connection.execute(
+                "SELECT * FROM readings ORDER BY id DESC LIMIT ?", (limit,)
+            ).fetchall()
+    return [dict(row) for row in reversed(rows)]
+
+
+def get_recent_alerts(
+    limit: int = 100,
+    db_path: str | Path = DEFAULT_DB_PATH,
+) -> list[dict[str, Any]]:
+    """Return the most recently recorded alerts in chronological order."""
+    if limit < 1:
+        raise ValueError("limit must be greater than zero")
+
+    with _connect(db_path) as connection:
+        rows = connection.execute(
+            "SELECT * FROM alerts ORDER BY id DESC LIMIT ?", (limit,)
+        ).fetchall()
+    return [dict(row) for row in reversed(rows)]
