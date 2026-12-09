@@ -102,13 +102,6 @@ def monitoring_panel() -> None:
     critical_count = sum(alert.severity == "CRITICAL" for alert in current_alerts)
     warning_count = sum(alert.severity == "WARNING" for alert in current_alerts)
 
-    col1, col2, col3, col4 = st.columns(4)
-    col1.metric("عدد المرضى الافتراضيين", len(frame))
-    col2.metric("فترة التحديث", f"{SETTINGS.update_interval_seconds} ثانية")
-    col3.metric("التحذيرات الحالية", warning_count)
-    col4.metric("التنبيهات الحرجة الحالية", critical_count)
-
-    st.markdown('<div class="rt-section">المراقبة المباشرة للمرضى</div>', unsafe_allow_html=True)
     patient_status = {}
     for alert in current_alerts:
         previous = patient_status.get(alert.patient_id, "OK")
@@ -118,6 +111,18 @@ def monitoring_panel() -> None:
             patient_status[alert.patient_id] = "WARNING"
         else:
             patient_status[alert.patient_id] = "OK"
+
+    critical_patients = sum(state == "CRITICAL" for state in patient_status.values())
+    warning_patients = sum(state == "WARNING" for state in patient_status.values())
+    stable_patients = len(frame) - critical_patients - warning_patients
+    col1, col2, col3, col4, col5 = st.columns(5)
+    col1.metric("المرضى الافتراضيون", len(frame))
+    col2.metric("مستقرون", stable_patients)
+    col3.metric("بحالة تحذير", warning_patients)
+    col4.metric("بحالة حرجة", critical_patients)
+    col5.metric("فترة التحديث", f"{SETTINGS.update_interval_seconds} ثانية")
+
+    st.markdown('<div class="rt-section">المراقبة المباشرة للمرضى</div>', unsafe_allow_html=True)
 
     metric_specs = [
         ("heart_rate", "نبض القلب", "نبضة/د", 0),
