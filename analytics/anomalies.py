@@ -21,12 +21,15 @@ def detect_anomalies(
     mad = median(deviations)
 
     if mad == 0:
-        # عند ثبات معظم القراءات، نستخدم الانحراف المعياري كحل بديل محافظ.
+        # عندما تكون MAD صفراً، يستخدم Z-score كبديل.
+        # وجود قيمة شاذة منفردة قد يرفع الانحراف المعياري ويخفض Z-score؛
+        # لذلك نستخدم حداً أدنى عملياً قدره 3.0 لهذا المسار فقط.
         mean = sum(numeric_values) / len(numeric_values)
         variance = sum((value - mean) ** 2 for value in numeric_values) / len(numeric_values)
         standard_deviation = variance ** 0.5
         if standard_deviation == 0:
             return []
+        fallback_threshold = min(threshold, 3.0)
         return [
             {
                 "index": index,
@@ -34,7 +37,7 @@ def detect_anomalies(
                 "score": abs(value - mean) / standard_deviation,
             }
             for index, value in enumerate(numeric_values)
-            if abs(value - mean) / standard_deviation >= threshold
+            if abs(value - mean) / standard_deviation >= fallback_threshold
         ]
 
     robust_scale = 1.4826 * mad
