@@ -7,8 +7,9 @@ import streamlit as st
 from analytics.anomalies import describe_trend, detect_anomalies
 from config.settings import SETTINGS
 from database.storage import get_patient_ids, get_recent_readings, init_database
-from ui.presentation import METRIC_LABELS
+from ui.presentation import METRIC_LABELS, apply_rtl
 
+apply_rtl()
 init_database()
 st.title("📈 التحليلات والاتجاهات")
 st.caption("تحليل إحصائي تعليمي للقراءات الاصطناعية، وليس تشخيصاً طبياً.")
