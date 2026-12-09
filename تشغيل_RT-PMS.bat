@@ -1,31 +1,32 @@
 @echo off
-chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
-title RT-PMS - نظام مراقبة المرضى
+title RT-PMS Local Launcher
 
 echo ==========================================
-echo       RT-PMS - نظام مراقبة المرضى
+echo RT-PMS - Local Patient Monitoring System
 echo ==========================================
 echo.
 
+set "PYTHON="
 where py >nul 2>nul
-if %errorlevel%==0 (
+if not errorlevel 1 (
     set "PYTHON=py -3"
 ) else (
     where python >nul 2>nul
-    if errorlevel 1 (
-        echo لم يتم العثور على Python.
-        echo ثبّت Python 3.10 أو أحدث ثم أعد تشغيل هذا الملف.
-        echo أثناء التثبيت فعّل خيار Add Python to PATH.
-        pause
-        exit /b 1
-    )
-    set "PYTHON=python"
+    if not errorlevel 1 set "PYTHON=python"
+)
+
+if not defined PYTHON (
+    echo Python was not found.
+    echo Install Python 3.10 or newer, then run this file again.
+    echo Make sure Python is added to PATH during installation.
+    pause
+    exit /b 1
 )
 
 if not exist ".venv\Scripts\python.exe" (
-    echo إنشاء بيئة التشغيل لأول مرة...
+    echo Creating virtual environment...
     %PYTHON% -m venv .venv
     if errorlevel 1 goto error
 )
@@ -33,26 +34,26 @@ if not exist ".venv\Scripts\python.exe" (
 ".venv\Scripts\python.exe" -c "import sys; raise SystemExit(0 if sys.version_info >= (3,10) else 1)"
 if errorlevel 1 goto version_error
 
-echo التحقق من المكتبات المطلوبة...
+echo Installing/checking required packages...
 ".venv\Scripts\python.exe" -m pip install --disable-pip-version-check -q -r requirements.txt
 if errorlevel 1 goto error
 
 echo.
-echo تشغيل RT-PMS وفتح المتصفح...
+echo Starting RT-PMS on this computer...
 ".venv\Scripts\python.exe" run_local.py
 if errorlevel 1 goto error
 goto end
 
 :version_error
 echo.
-echo إصدار Python أقدم من 3.10. ثبّت Python 3.10 أو أحدث ثم أعد المحاولة.
+echo Python 3.10 or newer is required.
 pause
 exit /b 1
 
 :error
 echo.
-echo حدث خطأ أثناء التجهيز أو التشغيل.
-echo تأكد من تثبيت Python 3.10 أو أحدث واتصال الإنترنت عند أول تشغيل.
+echo An error occurred while preparing or starting RT-PMS.
+echo Check Python 3.10+ and your internet connection on first run.
 pause
 exit /b 1
 
