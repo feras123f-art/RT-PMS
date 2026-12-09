@@ -6,6 +6,7 @@ import streamlit as st
 
 from database.storage import get_recent_performance_metrics, init_database
 
+apply_rtl()
 init_database()
 st.title("⚙️ أداء النظام")
 st.caption("قياسات زمن تنفيذ مكونات دورة المحاكاة.")
