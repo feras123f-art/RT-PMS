@@ -2,7 +2,7 @@
 from PyInstaller.utils.hooks import collect_all
 from pathlib import Path
 
-root = Path(SPECPATH)
+root = Path(SPECPATH).parent
 datas = []
 binaries = []
 hiddenimports = []
