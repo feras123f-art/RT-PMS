@@ -156,3 +156,41 @@ def apply_rtl() -> None:
         """,
         unsafe_allow_html=True,
     )
+
+
+def page_header(title: str, subtitle: str, kicker: str = "RT-PMS / CONTROL CENTER") -> None:
+    """عرض رأس موحد لصفحات النظام."""
+    import streamlit as st
+
+    st.markdown(
+        f"""
+        <section class="rt-hero">
+          <div class="rt-kicker">{kicker}</div>
+          <div class="rt-hero-title">{title}</div>
+          <div class="rt-hero-sub">{subtitle}</div>
+        </section>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def style_figure(figure) -> None:
+    """توحيد ألوان وتنسيق الرسوم البيانية مع الهوية الداكنة."""
+    figure.update_layout(
+        template="plotly_dark",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(family="Arial", color="#dce8f5", size=12),
+        title=dict(font=dict(size=16, color="#f0f6ff"), x=0.98, xanchor="right"),
+        margin=dict(l=18, r=18, t=55, b=24),
+        hovermode="x unified",
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+    )
+    figure.update_xaxes(showgrid=True, gridcolor="rgba(148,163,184,.12)", zeroline=False)
+    figure.update_yaxes(showgrid=True, gridcolor="rgba(148,163,184,.12)", zeroline=False)
+    for trace in figure.data:
+        if getattr(trace, "mode", None) and "lines" in trace.mode:
+            trace.line.width = 2.8
+            trace.line.color = "#36c5d8"
+        if getattr(trace, "mode", None) and "markers" in trace.mode:
+            trace.marker.size = 5
