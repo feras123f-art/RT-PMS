@@ -6,6 +6,7 @@ from alerts.rules import RULES
 from config.settings import SETTINGS, VITAL_RANGES
 from database.storage import init_database
 
+apply_rtl()
 init_database()
 st.title("🛠️ إعدادات النظام")
 st.caption("عرض إعدادات المحاكاة الحالية وحدود المؤشرات المستخدمة.")
