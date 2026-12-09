@@ -5,6 +5,7 @@ import streamlit as st
 
 from alerts.rules import evaluate_readings
 from config.settings import SETTINGS
+from database.storage import get_recent_alerts, init_database, save_snapshot
 from simulation.engine import SimulationEngine
 
 
@@ -21,24 +22,25 @@ st.warning(
     "Do not use it to make real patient-care decisions."
 )
 
+init_database()
+
 if "simulation_engine" not in st.session_state:
     st.session_state.simulation_engine = SimulationEngine()
 if "latest_readings" not in st.session_state:
     st.session_state.latest_readings = st.session_state.simulation_engine.step()
-if "alert_history" not in st.session_state:
-    st.session_state.alert_history = []
 
 
 @st.fragment(run_every=SETTINGS.update_interval_seconds)
 def monitoring_panel() -> None:
-    """Refresh readings and evaluate alert rules periodically."""
+    """Refresh readings, evaluate alerts, and persist each simulation cycle."""
     readings = st.session_state.simulation_engine.step()
     st.session_state.latest_readings = readings
     current_alerts = evaluate_readings(readings)
 
-    for alert in current_alerts:
-        st.session_state.alert_history.append(alert.to_dict())
-    st.session_state.alert_history = st.session_state.alert_history[-100:]
+    save_snapshot(
+        readings,
+        [alert.to_dict() for alert in current_alerts],
+    )
 
     frame = pd.DataFrame(readings)
     critical_count = sum(alert.severity == "CRITICAL" for alert in current_alerts)
@@ -82,14 +84,20 @@ def monitoring_panel() -> None:
     else:
         st.success("No values outside the configured demonstration ranges in this update.")
 
-    st.subheader("Recent alert history")
-    if st.session_state.alert_history:
-        history_frame = pd.DataFrame(st.session_state.alert_history)
-        st.dataframe(history_frame, use_container_width=True, hide_index=True)
+    st.subheader("Persisted alert history")
+    history = get_recent_alerts(limit=100)
+    if history:
+        history_frame = pd.DataFrame(history)
+        st.dataframe(
+            history_frame.drop(columns=["id"], errors="ignore"),
+            use_container_width=True,
+            hide_index=True,
+        )
     else:
         st.info("No alerts have been recorded yet.")
 
     st.caption(f"Latest simulated update (UTC): {frame['timestamp'].iloc[0]}")
+    st.caption("Readings and alerts are stored locally in data/rt_pms.sqlite3.")
 
 
 monitoring_panel()
