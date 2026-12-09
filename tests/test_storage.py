@@ -2,6 +2,8 @@ from database.storage import (
     get_recent_alerts,
     get_recent_readings,
     get_patient_ids,
+    get_recent_performance_metrics,
+    save_performance_metric,
     init_database,
     save_snapshot,
 )
@@ -70,3 +72,23 @@ def test_patient_ids_returns_distinct_sorted_values(tmp_path) -> None:
     save_snapshot([_reading("P-002"), _reading("P-001")], [], db_path)
 
     assert get_patient_ids(db_path) == ["P-001", "P-002"]
+
+
+def test_performance_metrics_are_saved_and_retrieved(tmp_path) -> None:
+    db_path = tmp_path / "test.sqlite3"
+    init_database(db_path)
+    metric = {
+        "timestamp": "2026-12-09T10:00:00+00:00",
+        "cycle_duration_ms": 12.5,
+        "simulation_duration_ms": 2.0,
+        "alert_duration_ms": 1.5,
+        "storage_duration_ms": 8.0,
+        "readings_count": 10,
+        "alerts_count": 1,
+    }
+    save_performance_metric(metric, db_path)
+
+    rows = get_recent_performance_metrics(db_path=db_path)
+    assert len(rows) == 1
+    assert rows[0]["cycle_duration_ms"] == 12.5
+    assert rows[0]["readings_count"] == 10
