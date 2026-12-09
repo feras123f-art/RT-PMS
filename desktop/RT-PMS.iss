@@ -1,11 +1,11 @@
 [Setup]
-AppId={{B1A91D18-55E2-4A68-8D9A-RT-PMS2026}
+AppId={{B1A91D18-55E2-4A68-8D9A-2C9F0A202026}
 AppName=RT-PMS
 AppVersion=1.0.0
 AppPublisher=RT-PMS Academic Project
 DefaultDirName={autopf}\RT-PMS
 DefaultGroupName=RT-PMS
-OutputDir=installer-output
+OutputDir=..\\installer-output
 OutputBaseFilename=RT-PMS-Setup-1.0.0
 Compression=lzma2
 SolidCompression=yes
