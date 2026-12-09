@@ -235,9 +235,15 @@ def style_figure(figure) -> None:
     )
     figure.update_xaxes(showgrid=True, gridcolor="rgba(148,163,184,.12)", zeroline=False)
     figure.update_yaxes(showgrid=True, gridcolor="rgba(148,163,184,.12)", zeroline=False)
+    line_traces = [
+        trace for trace in figure.data
+        if getattr(trace, "mode", None) and "lines" in trace.mode
+    ]
     for trace in figure.data:
         if getattr(trace, "mode", None) and "lines" in trace.mode:
             trace.line.width = 2.8
-            trace.line.color = "#36c5d8"
+            # Keep Plotly's distinct palette for comparison charts.
+            if len(line_traces) == 1:
+                trace.line.color = "#36c5d8"
         if getattr(trace, "mode", None) and "markers" in trace.mode:
             trace.marker.size = 5
